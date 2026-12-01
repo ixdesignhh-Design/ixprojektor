@@ -113,6 +113,7 @@ body.choose #start{display:flex}
   </nav>
 
   <section data-sec="prod">
+    <div class="row" id="cats" style="gap:6px"></div>
     <div class="cards" id="prods"></div>
     <div class="row">
       <label class="file">+ Wczytaj model GLB z Blendera<input type="file" id="file" accept=".glb,.gltf" hidden></label>
@@ -4260,7 +4261,7 @@ function buildLedCornice(m, ud) {
 }
 function buildRosette(m) {
   const g = new THREE.Group(), base = new THREE.Group();
-  const pts = [[0.001, 0.012], [0.12, 0.012], [0.14, 0.018], [0.16, 0.012], [0.255, 0.010], [0.27, 0.018], [0.285, 0.022], [0.30, 0.012], [0.305, 0]].map(p => new THREE.Vector2(p[0], p[1]));
+  const pts = [[0.001, 0.012], [0.12, 0.012], [0.14, 0.018], [0.16, 0.012], [0.255, 0.010], [0.27, 0.018], [0.285, 0.022], [0.30, 0.012], [0.305, 0]].reverse().map(p => new THREE.Vector2(p[0], p[1]));
   base.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 120), m));
   const rim = new THREE.Mesh(new THREE.TorusGeometry(0.283, 0.011, 12, 120), m); rim.rotation.x = Math.PI / 2; rim.position.y = 0.016; base.add(rim);
   const beads = []; for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2; beads.push({ p: [Math.cos(a) * 0.262, 0.016, Math.sin(a) * 0.262], r: [0, -a, 0], s: [0.006, 0.006, 0.009] }); }
@@ -4347,14 +4348,139 @@ function buildPanels(m) {
   return g;
 }
 
+/* ---------- baza obiektów v5 ---------- */
+const mirMat = () => { const mm = new THREE.MeshStandardMaterial({ color: 0xdfe6ea, metalness: 1, roughness: 0.035, envMapIntensity: 1.4 }); mm.userData.fixed = true; return mm; };
+function ellipseBeads(m, a, b, n, r, z) { const list = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; list.push({ p: [Math.cos(t) * a, Math.sin(t) * b, z], s: [r, r, r * 0.8] }); } return inst(sph, m, list); }
+function buildModernCornice(m) {
+  const L = 1.2, g = profGroup(), s = new THREE.Shape();
+  s.moveTo(0, 0); s.lineTo(0.012, 0); s.lineTo(0.012, 0.01); s.lineTo(0.018, 0.01); s.lineTo(0.018, 0.016);
+  s.quadraticCurveTo(0.02, 0.078, 0.088, 0.082); s.lineTo(0.088, 0.088); s.lineTo(0.1, 0.088); s.lineTo(0.1, 0.1); s.lineTo(0, 0.1); s.lineTo(0, 0);
+  g.add(extrude(s, L, m)); return g;
+}
+function buildModillionCornice(m) {
+  const L = 1.2, g = profGroup(), s = new THREE.Shape();
+  s.moveTo(0, 0); s.lineTo(0.02, 0); s.absarc(0.02, 0.008, 0.008, -Math.PI / 2, Math.PI / 2, false); s.lineTo(0.025, 0.016); s.lineTo(0.025, 0.05);
+  s.lineTo(0.032, 0.05); s.lineTo(0.032, 0.06); s.lineTo(0.165, 0.06); s.lineTo(0.165, 0.098); s.lineTo(0.172, 0.098); s.lineTo(0.172, 0.104);
+  s.bezierCurveTo(0.172, 0.13, 0.205, 0.12, 0.205, 0.145); s.lineTo(0.205, 0.155); s.lineTo(0, 0.155); s.lineTo(0, 0);
+  g.add(extrude(s, L, m));
+  const ms = new THREE.Shape(); ms.moveTo(0.03, 0.06); ms.lineTo(0.15, 0.06); ms.lineTo(0.15, 0.044);
+  ms.absarc(0.138, 0.044, 0.012, 0, -Math.PI, true); ms.quadraticCurveTo(0.09, 0.05, 0.06, 0.026); ms.absarc(0.048, 0.026, 0.012, 0, Math.PI, true); ms.lineTo(0.03, 0.06);
+  const mg = new THREE.ExtrudeGeometry(ms, { depth: 0.036, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.002, bevelSegments: 2, curveSegments: 16 }); mg.translate(0, 0, -0.018);
+  for (let z = -L / 2 + 0.06; z < L / 2 - 0.02; z += 0.12) { const mo = new THREE.Mesh(mg, m); mo.position.z = z; g.add(mo); }
+  const ros = []; for (let z = -L / 2 + 0.12; z < L / 2 - 0.06; z += 0.12) ros.push({ p: [0.1, 0.058, z], s: [0.022, 0.006, 0.022] });
+  g.add(inst(sph, m, ros));
+  const dents = []; for (let z = -L / 2 + 0.008; z < L / 2; z += 0.02) dents.push({ p: [0.03, 0.033, z] });
+  g.add(inst(new THREE.BoxGeometry(0.012, 0.022, 0.011), m, dents));
+  return g;
+}
+function buildMeanderCornice(m) {
+  const L = 1.2, g = profGroup(), s = new THREE.Shape();
+  s.moveTo(0, 0); s.lineTo(0.03, 0); s.lineTo(0.03, 0.09); s.lineTo(0.036, 0.09); s.lineTo(0.036, 0.098);
+  s.quadraticCurveTo(0.04, 0.13, 0.1, 0.135); s.lineTo(0.1, 0.145); s.lineTo(0.11, 0.145); s.lineTo(0.11, 0.155); s.lineTo(0, 0.155); s.lineTo(0, 0);
+  g.add(extrude(s, L, m));
+  const u = 0.012, y0 = 0.018, seg = [], key = [[0, 0, 0, 5], [0, 5, 4, 5], [4, 5, 4, 2], [4, 2, 2, 2], [2, 2, 2, 3]];
+  const addSeg = (z1, y1, z2, y2) => { const len = Math.hypot(z2 - z1, y2 - y1) + 0.0055; seg.push({ p: [0.034, (y1 + y2) / 2, (z1 + z2) / 2], s: [0.006, Math.abs(y2 - y1) > 0.0001 ? len : 0.0055, Math.abs(z2 - z1) > 0.0001 ? len : 0.0055] }); };
+  const n = Math.floor((L - 0.04) / (6 * u)), z0 = -n * 6 * u / 2;
+  for (let i = 0; i < n; i++) { const zb = z0 + i * 6 * u; key.forEach(k => addSeg(zb + k[0] * u, y0 + k[1] * u, zb + k[2] * u, y0 + k[3] * u)); addSeg(zb, y0, zb + 6 * u, y0); }
+  addSeg(z0, y0 - 1.6 * u, z0 + n * 6 * u, y0 - 1.6 * u); addSeg(z0, y0 + 6.4 * u, z0 + n * 6 * u, y0 + 6.4 * u);
+  g.add(inst(new THREE.BoxGeometry(1, 1, 1), m, seg));
+  return g;
+}
+function buildModernRosette(m) {
+  const g = new THREE.Group(), pts = [[0.001, 0.05], [0.04, 0.05], [0.05, 0.04], [0.06, 0.04], [0.07, 0.03], [0.11, 0.03], [0.12, 0.022], [0.15, 0.022], [0.155, 0.03], [0.165, 0.03], [0.17, 0.014], [0.24, 0.012], [0.245, 0.02], [0.255, 0.02], [0.26, 0]].reverse().map(p => new THREE.Vector2(p[0], p[1]));
+  const b = new THREE.Mesh(new THREE.LatheGeometry(pts, 128), m); b.rotation.x = Math.PI / 2; g.add(b);
+  const rib = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; rib.push({ p: [Math.cos(a) * 0.205, Math.sin(a) * 0.205, 0.016], r: [0, 0, a], s: [0.035, 0.005, 0.006] }); }
+  g.add(inst(new THREE.BoxGeometry(1, 1, 1), m, rib)); return g;
+}
+function buildOvalMirror(m) {
+  const g = new THREE.Group(), A = 0.32, B = 0.46;
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(1, 96), mirMat()); glass.scale.set(A, B, 1); g.add(glass);
+  const fr = new THREE.Mesh(new THREE.TorusGeometry(1, 0.075, 16, 128), m); fr.scale.set(A + 0.035, B + 0.035, 0.45); fr.position.z = 0.01; g.add(fr);
+  const fr2 = new THREE.Mesh(new THREE.TorusGeometry(1, 0.03, 12, 128), m); fr2.scale.set(A + 0.072, B + 0.072, 0.5); fr2.position.z = 0.006; g.add(fr2);
+  g.add(ellipseBeads(m, A + 0.006, B + 0.006, 70, 0.008, 0.016));
+  const leaf = leafGeo(0.13, 0.065, 2.5, 0.25);
+  [-0.9, -0.45, 0, 0.45, 0.9].forEach((a, i) => { const l = new THREE.Mesh(leaf, m); l.position.set(0, B + 0.05, 0.02); l.rotation.z = -a; l.scale.setScalar(i === 2 ? 1.1 : 0.85); g.add(l); });
+  const c = new THREE.Mesh(sph, m); c.scale.set(0.035, 0.035, 0.025); c.position.set(0, B + 0.06, 0.04); g.add(c);
+  [-1, 1].forEach(sx => { const v = volute(m, 0.045, 0.009, sx > 0); v.position.set(sx * 0.1, -B - 0.04, 0.02); v.rotation.z = Math.PI; g.add(v); });
+  return g;
+}
+function buildRectMirror(m) {
+  const g = new THREE.Group(), W = 0.62, H = 0.92;
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mirMat()); g.add(glass);
+  const ring = (w, h, b, depth, bev, z) => {
+    const s = new THREE.Shape(); s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.lineTo(-w / 2, -h / 2);
+    const p = new THREE.Path(); p.moveTo(-w / 2 + b, -h / 2 + b); p.lineTo(-w / 2 + b, h / 2 - b); p.lineTo(w / 2 - b, h / 2 - b); p.lineTo(w / 2 - b, -h / 2 + b); p.lineTo(-w / 2 + b, -h / 2 + b); s.holes.push(p);
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 6, curveSegments: 4 }), m); mesh.position.z = z; g.add(mesh);
+  };
+  ring(W + 0.16, H + 0.16, 0.085, 0.012, 0.016, 0.004); ring(W + 0.03, H + 0.03, 0.025, 0.006, 0.008, 0.03);
+  const beads = []; const bw = W + 0.11, bh = H + 0.11; const per = 2 * (bw + bh), n = 120;
+  for (let i = 0; i < n; i++) { let d = i / n * per, x, y; if (d < bw) { x = -bw / 2 + d; y = -bh / 2; } else if ((d -= bw) < bh) { x = bw / 2; y = -bh / 2 + d; } else if ((d -= bh) < bw) { x = bw / 2 - d; y = bh / 2; } else { d -= bw; x = -bw / 2; y = bh / 2 - d; } beads.push({ p: [x, y, 0.034], s: [0.007, 0.007, 0.006] }); }
+  g.add(inst(sph, m, beads));
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.034, 0.016, 32), m); r.rotation.x = Math.PI / 2; r.position.set(sx * (W / 2 + 0.07), sy * (H / 2 + 0.07), 0.045); g.add(r); const k = new THREE.Mesh(sph, m); k.scale.set(0.014, 0.014, 0.012); k.position.set(sx * (W / 2 + 0.07), sy * (H / 2 + 0.07), 0.055); g.add(k); });
+  const ov = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.01, 10, 48), m); ov.scale.set(1.4, 1, 1); ov.position.set(0, H / 2 + 0.12, 0.03); g.add(ov);
+  const pl = new THREE.Mesh(sph, m); pl.scale.set(0.075, 0.05, 0.014); pl.position.set(0, H / 2 + 0.12, 0.025); g.add(pl);
+  const leaf = leafGeo(0.11, 0.05, 2.5, 0.25);
+  [-1, 1].forEach(sx => { const l = new THREE.Mesh(leaf, m); l.rotation.z = sx * 1.35; l.position.set(sx * 0.085, H / 2 + 0.11, 0.028); g.add(l); });
+  return g;
+}
+function buildSunMirror(m) {
+  const g = new THREE.Group(), R = 0.2;
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(R, 96), mirMat()); g.add(glass);
+  const t = new THREE.Mesh(new THREE.TorusGeometry(R + 0.015, 0.018, 14, 96), m); t.position.z = 0.01; g.add(t);
+  const t2 = new THREE.Mesh(new THREE.TorusGeometry(R + 0.05, 0.01, 10, 96), m); t2.position.z = 0.004; g.add(t2);
+  const rays = [], tips = []; const n = 36;
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, long = i % 2 === 0, l = long ? 0.3 : 0.18, r0 = R + 0.06 + l / 2; rays.push({ p: [Math.cos(a) * r0, Math.sin(a) * r0, 0.006], r: [0, 0, a - Math.PI / 2], s: [long ? 1 : 0.7, l / 0.3, 1] }); const rt = R + 0.06 + l + 0.012; tips.push({ p: [Math.cos(a) * rt, Math.sin(a) * rt, 0.006], s: [long ? 0.016 : 0.011, long ? 0.016 : 0.011, 0.01] }); }
+  g.add(inst(new THREE.CylinderGeometry(0.004, 0.009, 0.3, 8), m, rays), inst(sph, m, tips));
+  return g;
+}
+function buildDoorSurround(m) {
+  const g = new THREE.Group(), DW = 0.9, DH = 2.1;
+  const ar = new THREE.Shape(); ar.moveTo(0, 0); ar.lineTo(0.016, 0); ar.lineTo(0.016, 0.014); ar.quadraticCurveTo(0.026, 0.017, 0.028, 0.042); ar.lineTo(0.03, 0.09); ar.absarc(0.03, 0.104, 0.014, -Math.PI / 2, Math.PI / 2, false); ar.lineTo(0.02, 0.128); ar.lineTo(0.02, 0.14); ar.lineTo(0, 0.14); ar.lineTo(0, 0);
+  const vert = (sx) => { const pg = profGroup(); pg.add(extrude(ar, DH + 0.1, m)); const w = new THREE.Group(); w.add(pg); w.rotation.z = sx < 0 ? Math.PI / 2 : -Math.PI / 2; w.position.set(sx * DW / 2, (DH + 0.1) / 2, 0); g.add(w); };
+  vert(-1); vert(1);
+  [-1, 1].forEach(sx => box(g, m, 0.17, 0.24, 0.05, sx * (DW / 2 + 0.07), 0.12, 0.025));
+  const top = profGroup(); top.add(extrude(ar, DW + 0.28, m)); top.position.set(0, DH, 0); g.add(top);
+  box(g, m, DW + 0.28, 0.2, 0.025, 0, DH + 0.24, 0.012);
+  const ros = []; [-1, 0, 1].forEach(k => { ros.push({ p: [k * (DW / 2 - 0.02), DH + 0.24, 0.03], s: [0.035, 0.035, 0.012] }); }); g.add(inst(sph, m, ros));
+  const cs = new THREE.Shape(); cs.moveTo(0, 0); cs.lineTo(0.03, 0); cs.quadraticCurveTo(0.04, 0.03, 0.08, 0.035); cs.lineTo(0.08, 0.05); cs.lineTo(0.09, 0.05); cs.lineTo(0.09, 0.065); cs.lineTo(0, 0.065); cs.lineTo(0, 0);
+  const cor = profGroup(); cor.add(extrude(cs, DW + 0.46, m)); cor.position.set(0, DH + 0.34, 0); g.add(cor);
+  const PW = DW + 0.46, PH = 0.36, tri = new THREE.Shape(); tri.moveTo(-PW / 2, 0); tri.lineTo(PW / 2, 0); tri.lineTo(0, PH); tri.lineTo(-PW / 2, 0);
+  const hole = new THREE.Path(); const ins = 0.07; hole.moveTo(-PW / 2 + ins * 2.3, ins * 0.7); hole.lineTo(0, PH - ins * 1.4); hole.lineTo(PW / 2 - ins * 2.3, ins * 0.7); hole.lineTo(-PW / 2 + ins * 2.3, ins * 0.7); tri.holes.push(hole);
+  const pd = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 5 }), m); pd.position.set(0, DH + 0.405, 0.01); g.add(pd);
+  const tym = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-PW / 2 + 0.05, 0.02), new THREE.Vector2(PW / 2 - 0.05, 0.02), new THREE.Vector2(0, PH - 0.04)])), m); tym.position.set(0, DH + 0.405, 0.002); g.add(tym);
+  const mr = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.014, 32), m); mr.rotation.x = Math.PI / 2; mr.position.set(0, DH + 0.51, 0.02); g.add(mr);
+  return g;
+}
+function buildCorbel(m) {
+  const g = new THREE.Group(), s = new THREE.Shape();
+  s.moveTo(0, 0); s.lineTo(0, 0.32); s.lineTo(0.17, 0.32); s.lineTo(0.17, 0.29); s.bezierCurveTo(0.17, 0.13, 0.045, 0.16, 0.045, 0.03); s.lineTo(0.045, 0); s.lineTo(0, 0);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.004, bevelSegments: 3, curveSegments: 32 }); geo.translate(0, 0, -0.06); geo.rotateY(-Math.PI / 2);
+  g.add(new THREE.Mesh(geo, m));
+  [-1, 1].forEach(sx => { const v = volute(m, 0.05, 0.01, sx < 0); v.rotation.y = sx * Math.PI / 2; v.position.set(sx * 0.07, 0.255, 0.11); g.add(v); const v2 = volute(m, 0.028, 0.007, sx > 0); v2.rotation.y = sx * Math.PI / 2; v2.position.set(sx * 0.07, 0.035, 0.03); g.add(v2); });
+  const leaf = new THREE.Mesh(leafGeo(0.16, 0.07, 3, 0.12), m); leaf.rotation.x = 0.5; leaf.position.set(0, 0.07, 0.075); g.add(leaf);
+  box(g, m, 0.2, 0.03, 0.22, 0, 0.335, 0.08);
+  return g;
+}
+
 const PRODS = [
-  { id: 'gzyms', name: 'Gzyms klasyczny', dim: '16 × 14 cm · 1,2 m', build: buildCornice, def: { rx: -20 } },
-  { id: 'led', name: 'Gzyms LED', dim: 'listwa z podświetleniem', build: buildLedCornice, def: { rx: -22, led: '#ffd9a0' } },
-  { id: 'rozeta', name: 'Rozeta akantowa', dim: 'Ø 60 cm', build: buildRosette, def: { rx: 0 } },
-  { id: 'kominek', name: 'Kominek klasyczny', dim: '170 × 117 cm', build: buildFireplace, def: { fire: true } },
-  { id: 'kolumna', name: 'Kolumna jońska', dim: 'wys. 2,4 m', build: buildColumn, def: { ry: 0 } },
-  { id: 'boazeria', name: 'Boazeria', dim: '200 × 100 cm', build: buildPanels, def: {} }
+  { id: 'gzyms', cat: 'Gzymsy', name: 'Gzyms klasyczny', dim: '16 × 14 cm · 1,2 m', build: buildCornice, def: { rx: -20 } },
+  { id: 'gzymsmod', cat: 'Gzymsy', name: 'Gzyms nowoczesny', dim: '10 × 10 cm · 1,2 m', build: buildModernCornice, def: { rx: -20 } },
+  { id: 'modylion', cat: 'Gzymsy', name: 'Gzyms z modylionami', dim: '15,5 × 20,5 cm · 1,2 m', build: buildModillionCornice, def: { rx: -22 } },
+  { id: 'meander', cat: 'Gzymsy', name: 'Gzyms z meandrem', dim: '15,5 × 11 cm · 1,2 m', build: buildMeanderCornice, def: { rx: -12 } },
+  { id: 'led', cat: 'Gzymsy', name: 'Gzyms LED', dim: 'listwa z podświetleniem', build: buildLedCornice, def: { rx: -22, led: '#ffd9a0' } },
+  { id: 'rozeta', cat: 'Rozety', name: 'Rozeta akantowa', dim: 'Ø 60 cm', build: buildRosette, def: { rx: 0 } },
+  { id: 'rozetamod', cat: 'Rozety', name: 'Rozeta nowoczesna', dim: 'Ø 52 cm', build: buildModernRosette, def: {} },
+  { id: 'lustroowal', cat: 'Lustra', name: 'Lustro owalne', dim: '79 × 117 cm', build: buildOvalMirror, def: { col: '#e6d8b8' } },
+  { id: 'lustroprost', cat: 'Lustra', name: 'Lustro w ramie', dim: '78 × 120 cm', build: buildRectMirror, def: { col: '#c8a14a' } },
+  { id: 'lustrosun', cat: 'Lustra', name: 'Lustro słońce', dim: 'Ø 120 cm', build: buildSunMirror, def: { col: '#c8a14a' } },
+  { id: 'kominek', cat: 'Kominki i kolumny', name: 'Kominek klasyczny', dim: '170 × 117 cm', build: buildFireplace, def: { fire: true } },
+  { id: 'kolumna', cat: 'Kominki i kolumny', name: 'Kolumna jońska', dim: 'wys. 2,4 m', build: buildColumn, def: { ry: 0 } },
+  { id: 'wspornik', cat: 'Kominki i kolumny', name: 'Wspornik / konsola', dim: '20 × 35 cm', build: buildCorbel, def: { ry: 35 } },
+  { id: 'boazeria', cat: 'Ściany i drzwi', name: 'Boazeria', dim: '200 × 100 cm', build: buildPanels, def: {} },
+  { id: 'drzwi', cat: 'Ściany i drzwi', name: 'Obramowanie drzwi', dim: 'drzwi 90 × 210 cm', build: buildDoorSurround, def: {} }
 ];
+const CATS = ['Wszystkie', 'Gzymsy', 'Rozety', 'Lustra', 'Kominki i kolumny', 'Ściany i drzwi', 'Moje modele'];
+let catSel = 'Wszystkie';
 const BASE = { x: 0, y: 0, s: 1, rx: 0, ry: 0, rz: 0, fov: 35, az: 35, el: 30, bright: 0.95, col: '#f2efe8', real: false };
 const defOf = id => { const p = PRODS.find(q => q.id === id); return Object.assign({}, BASE, p ? p.def : { col: null }); };
 
@@ -4362,7 +4488,10 @@ const objs = {};
 function wrap(inner, ud) {
   const outer = new THREE.Group(), mid = new THREE.Group();
   const bx = new THREE.Box3(); inner.updateMatrixWorld(true);
-  inner.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.noShadow) { o.geometry.computeBoundingBox(); bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+  const im4 = new THREE.Matrix4();
+  inner.traverse(o => { if (!o.isMesh || o.userData.noShadow) return; o.geometry.computeBoundingBox();
+    if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, im4); bx.union(o.geometry.boundingBox.clone().applyMatrix4(im4).applyMatrix4(o.matrixWorld)); } }
+    else bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); });
   if (bx.isEmpty()) bx.setFromObject(inner);
   const c = bx.getCenter(new V3()), sz = bx.getSize(new V3());
   inner.position.sub(c); mid.add(inner); outer.add(mid);
@@ -4478,8 +4607,11 @@ function renderExtra() {
   }
 }
 function renderProds() {
-  const list = PRODS.map(p => ({ id: p.id, name: p.name, dim: p.dim })).concat(lib.map(l => ({ id: (l.src || 'a') + '_' + l.id, name: l.name, dim: (l.src === 'l' ? 'na tym urządzeniu · ' : 'biblioteka · ') + l.kb + ' kB' })));
-  if (objs.local) list.push({ id: 'local', name: names.local || 'Twój model', dim: 'tylko na tym urządzeniu' });
+  let list = PRODS.map(p => ({ id: p.id, cat: p.cat, name: p.name, dim: p.dim })).concat(lib.map(l => ({ id: (l.src || 'a') + '_' + l.id, cat: 'Moje modele', name: l.name, dim: (l.src === 'l' ? 'na tym urządzeniu · ' : 'biblioteka · ') + l.kb + ' kB' })));
+  if (objs.local) list.push({ id: 'local', cat: 'Moje modele', name: names.local || 'Twój model', dim: 'tylko na tym urządzeniu' });
+  if (catSel !== 'Wszystkie') list = list.filter(p => p.cat === catSel);
+  $('cats').innerHTML = ''; CATS.forEach(c => { const b = document.createElement('button'); b.textContent = c; b.className = c === catSel ? 'on' : ''; b.style.minHeight = '36px'; b.onclick = () => { catSel = c; renderProds(); }; $('cats').appendChild(b); });
+  if (!list.length) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Brak modeli. Wczytaj plik GLB z Blendera przyciskiem poniżej.'; $('prods').innerHTML = ''; $('prods').appendChild(p); renderLibRow(); return; }
   const el = $('prods'); el.innerHTML = '';
   renderLibRow();
   list.forEach(p => { const b = document.createElement('button'); b.dataset.p = p.id; b.className = p.id === cur ? 'on' : ''; const t = document.createElement('span'); t.textContent = p.name; const d = document.createElement('small'); d.textContent = p.dim; b.append(t, d); el.appendChild(b); });
