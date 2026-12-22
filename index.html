@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="ix-dict.js"></script><script src="ix-lang.js"></script>
 <title>iX Projektor – IX AI Studio</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -51,6 +52,7 @@ body.screen #ui,body.screen #touch,body.screen .pin,body.screen #padbox{display:
 .brand{display:flex;align-items:center;gap:8px;font:800 15px Archivo,sans-serif;white-space:nowrap}
 .brand img{height:20px;width:auto}
 .brand .m{color:var(--mute);font-weight:400}
+@media(max-width:480px){.brand .m{display:none}.brand{font-size:14px;gap:6px}#bFullTop{white-space:nowrap;font-size:12px;padding-left:9px;padding-right:9px;flex:none}[data-ix-lang] button{min-width:30px!important;font-size:12px!important}}
 #conn{font-size:13px;color:var(--mute);margin:2px 0 6px}#conn.ok{color:#7fd18b}
 .tabs{display:flex;gap:4px;background:#0a0a0a;border:1px solid var(--line);border-radius:12px;padding:3px;margin:6px 0 4px;position:sticky;top:-6px;z-index:2}
 .tabs button{flex:1;min-height:40px;border:0;background:none;padding:0 6px;justify-content:center}
@@ -102,7 +104,7 @@ body.choose #start{display:flex}
 <div id="ui">
   <div class="head">
     <div class="brand"><img class="lg" alt="iX">IX AI Studio <span class="m">· iX Projektor</span></div>
-    <div style="display:flex;gap:6px"><button id="bFullTop" aria-label="Pełny ekran"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg><span id="fsL">Pełny ekran</span></button></div>
+    <div style="display:flex;gap:6px;align-items:center"><span data-ix-lang></span><button id="bFullTop" aria-label="Pełny ekran"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg><span id="fsL">Pełny ekran</span></button></div>
   </div>
   <nav class="tabs">
     <button data-tab="prod" class="on">Produkt</button>
